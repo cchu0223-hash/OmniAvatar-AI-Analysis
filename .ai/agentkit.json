@@ -1,0 +1,31 @@
+{
+  "version": "0.1.0",
+  "projectName": "PPTAnalysis",
+  "projectDescription": "pptAnalysis",
+  "responseLanguage": "zh",
+  "framework": "react-spa",
+  "uiLibrary": "tailwind",
+  "cssFramework": "none",
+  "platforms": [
+    "claude"
+  ],
+  "workflowPacks": [],
+  "skillPacks": [
+    "antd-best-practices",
+    "frontend-design",
+    "next-best-practices",
+    "security-best-practices",
+    "tailwind-best-practices",
+    "vercel-composition-patterns",
+    "vercel-react-best-practices",
+    "web-design-guidelines"
+  ],
+  "skillBundles": [],
+  "superpowersScope": "project",
+  "detected": {
+    "packageManager": "npm",
+    "primaryLanguage": "JavaScript",
+    "buildTool": "—"
+  },
+  "projectType": "frontend"
+}

@@ -1,0 +1,50 @@
+<h2>问题 3：解析过程中的用户体验</h2>
+<p class="subtitle">你提到"在此过程中不支持其他操作也不支持退出"，具体想要什么样的体验？</p>
+
+<div class="options">
+  <div class="option" data-choice="modal-blocking" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>模态弹窗 + 全屏遮罩</h3>
+      <p>弹窗覆盖整个页面，背景半透明遮罩，无法点击其他区域。弹窗内显示进度条、当前处理页数、预计剩余时间。</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><strong>优点：</strong>强制用户等待，避免误操作</div>
+        <div class="cons"><strong>缺点：</strong>用户完全被锁定，体验较差</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="modal-closable" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>可关闭弹窗 + 后台处理</h3>
+      <p>弹窗显示进度，但用户可以点击"最小化"或"关闭"按钮。关闭后解析继续在后台进行，完成后通知用户。</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><strong>优点：</strong>用户体验好，可以继续浏览其他内容</div>
+        <div class="cons"><strong>缺点：</strong>需要实现后台任务管理和通知机制</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="fullscreen-lock" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>全屏锁定界面</h3>
+      <p>整个页面切换到解析状态，显示大号进度动画、实时日志（"正在处理第 3/15 页..."）、算力消耗提示。完全无法操作其他功能。</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><strong>优点：</strong>沉浸式体验，用户清楚知道系统在工作</div>
+        <div class="cons"><strong>缺点：</strong>最强的锁定感，可能引起焦虑</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px; padding: 16px; background: #f8f9fa; border-radius: 8px;">
+  <p style="margin: 0; font-size: 14px; color: #666;">
+    <strong>补充问题：</strong>你提到"不支持退出"，是指：<br>
+    1️⃣ 用户物理上无法关闭弹窗（没有关闭按钮）<br>
+    2️⃣ 有关闭按钮但点击后会警告"解析中，确定要中断吗？"<br>
+    3️⃣ 完全没有任何退出机制，必须等解析完成<br>
+    请在终端告诉我你的想法。
+  </p>
+</div>
