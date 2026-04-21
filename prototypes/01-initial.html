@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>初始界面 - 导入PPT</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f5f5; }
+    .container { display: flex; height: 100vh; }
+
+    /* 左侧边栏 */
+    .sidebar { width: 120px; background: #fff; border-right: 1px solid #e5e5e5; padding: 16px 8px; }
+    .import-btn {
+      width: 100%; padding: 8px; background: #1890ff; color: white; border: none;
+      border-radius: 4px; cursor: pointer; font-size: 14px; margin-bottom: 16px;
+    }
+    .import-btn:hover { background: #40a9ff; }
+    .thumbnail {
+      width: 100%; aspect-ratio: 16/9; background: #f0f0f0; border-radius: 4px;
+      margin-bottom: 8px; position: relative; overflow: hidden;
+    }
+    .thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+    .add-btn {
+      width: 100%; aspect-ratio: 16/9; background: #fafafa; border: 2px dashed #d9d9d9;
+      border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: #bfbfbf; cursor: pointer;
+    }
+
+    /* 主内容区 */
+    .main { flex: 1; display: flex; flex-direction: column; }
+    .toolbar {
+      background: #fff; padding: 12px 24px; border-bottom: 1px solid #e5e5e5;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .canvas {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e8e8e8; padding: 40px;
+    }
+    .video-preview {
+      width: 960px; height: 540px; background: #fff; border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect fill="%23f0f0f0" width="960" height="540"/><text x="480" y="270" text-anchor="middle" fill="%23999" font-size="24" font-family="sans-serif">数字人视频预览区</text></svg>');
+    }
+
+    /* 右侧边栏 */
+    .right-sidebar { width: 320px; background: #fff; border-left: 1px solid #e5e5e5; padding: 16px; }
+    .tab-bar { display: flex; gap: 16px; margin-bottom: 16px; border-bottom: 1px solid #e5e5e5; }
+    .tab { padding: 8px 0; cursor: pointer; color: #666; border-bottom: 2px solid transparent; }
+    .tab.active { color: #1890ff; border-bottom-color: #1890ff; }
+
+    .note {
+      position: fixed; bottom: 20px; right: 20px; background: #fff3cd;
+      padding: 12px 16px; border-radius: 8px; border-left: 4px solid #ffc107;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 300px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 左侧边栏 -->
+    <div class="sidebar">
+      <button class="import-btn" onclick="alert('点击后打开文件选择器')">📄 导入PPT</button>
+      <div class="thumbnail">
+        <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><rect fill='%23e3f2fd' width='160' height='90'/><text x='80' y='50' text-anchor='middle' fill='%231976d2' font-size='12'>片段 1</text></svg>">
+      </div>
+      <div class="thumbnail">
+        <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><rect fill='%23f3e5f5' width='160' height='90'/><text x='80' y='50' text-anchor='middle' fill='%237b1fa2' font-size='12'>片段 2</text></svg>">
+      </div>
+      <div class="add-btn">+</div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main">
+      <div class="toolbar">
+        <span style="color: #666;">尺寸: 16:9</span>
+        <span style="color: #666;">分辨率: 1080P</span>
+      </div>
+      <div class="canvas">
+        <div class="video-preview"></div>
+      </div>
+    </div>
+
+    <!-- 右侧边栏 -->
+    <div class="right-sidebar">
+      <div class="tab-bar">
+        <div class="tab active">通用</div>
+        <div class="tab">收藏</div>
+        <div class="tab">我的</div>
+      </div>
+      <div style="color: #999; text-align: center; padding: 40px 0;">数字人选择区域</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>原型说明</strong><br>
+    点击左上角"导入PPT"按钮，将打开文件选择器，选择文件后进入场景配置弹窗。
+  </div>
+</body>
+</html>

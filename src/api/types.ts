@@ -1,0 +1,81 @@
+/**
+ * API 类型定义
+ */
+
+// ============ 文件上传 ============
+
+export interface UploadFileResponse {
+  fileId: string;
+  fileName: string;
+  pageCount: number;
+  fileSize: number;
+}
+
+// ============ 解析任务 ============
+
+export type AnalysisAction = 'import' | 'analyze';
+
+export interface ScriptConfig {
+  tone: string;
+  length: string;
+  style: string;
+}
+
+export interface CreateAnalysisTaskRequest {
+  fileId: string;
+  action: AnalysisAction;
+  config?: ScriptConfig;
+}
+
+export interface CreateAnalysisTaskResponse {
+  taskId: string;
+}
+
+// ============ 任务状态 ============
+
+export type TaskStatus = 'processing' | 'done' | 'failed' | 'timeout';
+
+export interface PageScript {
+  pageNumber: number;
+  script: string;
+  status: 'success' | 'failed';
+  errorMessage?: string;
+}
+
+export interface TaskStatusResponse {
+  taskId: string;
+  status: TaskStatus;
+  progress: number;
+  currentPage?: number;
+  totalPages: number;
+  results?: PageScript[];
+  errorMessage?: string;
+}
+
+// ============ 反馈提交 ============
+
+export interface SubmitFeedbackRequest {
+  taskId: string;
+  rating: number;
+  feedback?: string;
+}
+
+// ============ 确认讲稿 ============
+
+export interface ConfirmScriptsRequest {
+  taskId: string;
+  scripts: PageScript[];
+}
+
+// ============ 通用响应 ============
+
+export interface ApiResponse<T = any> {
+  code: number;
+  message: string;
+  data: T;
+}
+
+export interface ApiError {
+  code: number;
+  message: string;
+}

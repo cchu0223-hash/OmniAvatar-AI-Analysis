@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPTAnalysis 用户旅程流程图</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif;
+      background: #f4f1ff;
+      color: #2b2959;
+      min-height: 100vh;
+      padding: 40px 24px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2b2959;
+      margin-bottom: 6px;
+    }
+    header p {
+      font-size: 13px;
+      color: #595689;
+      opacity: 0.7;
+    }
+
+    .chart-wrap {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 4px 24px rgb(43 41 89 / 8%);
+      max-width: 100%;
+      margin: 0 auto 40px;
+      overflow-x: auto;
+    }
+    .chart-wrap h2 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #595689;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 28px;
+      opacity: .55;
+    }
+
+    .mermaid {
+      display: flex;
+      justify-content: flex-start;
+      min-width: max-content;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #595689;
+      background: #fff;
+      border-radius: 8px;
+      padding: 7px 13px;
+      box-shadow: 0 2px 8px rgb(43 41 89 / 6%);
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>PPTAnalysis 用户旅程流程图</h1>
+  <p>覆盖上传、解析、异常处理、草稿中心全流程</p>
+</header>
+
+<!-- ① 主流程 -->
+<div class="chart-wrap">
+  <h2>① 主流程</h2>
+  <div class="mermaid">
+flowchart LR
+    A([进入首页]) --> B[上传弹窗]
+    B --> C[选择文件]
+    C --> D{文件校验}
+    D -- 格式/大小不符 --> C
+    D -- 超 50 页 --> E[超页限制提示] --> C
+    D -- 通过 --> F[上传中]
+    F --> G[上传成功]
+
+    G --> H{选择处理方式}
+    H -- 直接导入 --> I([关闭 · 手动填写])
+    H -- AI 智能解析 --> J{算力充足?}
+    J -- 不足 --> K[算力不足 · 去充值] --> J
+    J -- 充足 --> L[填写讲稿配置]
+    L --> M[提交解析任务]
+
+    M --> N[解析中]
+    N --> O[解析完成 · 可编辑]
+    O --> P{确认?}
+    P -- 继续编辑 --> O
+    P -- 确认讲稿 --> Q([写入各页片段])
+
+    style A fill:#4647d3,color:#f4f1ff,stroke:none
+    style Q fill:#006947,color:#c8ffe0,stroke:none
+    style I fill:#ddd9ff,color:#2b2959,stroke:#aba7e0
+    style K fill:#fff0f3,color:#b41340,stroke:#f74b6d
+    style N fill:#4647d3,color:#f4f1ff,stroke:none
+  </div>
+</div>
+
+<!-- ② 异常流程 -->
+<div class="chart-wrap">
+  <h2>② 异常流程</h2>
+  <div class="mermaid">
+flowchart LR
+    N[解析中] --> EX{异常类型}
+
+    EX -- 网络断开 --> D1[网络中断提示]
+    D1 --> D2{用户选择}
+    D2 -- 关闭 --> D3([后台继续 · 保存至草稿])
+    D2 -- 前往草稿 --> DR
+
+    EX -- 解析超时 --> T1[超时提示]
+    T1 --> T2{用户选择}
+    T2 -- 关闭 --> T3([后台继续 · 保存至草稿])
+    T2 -- 前往个人中心 --> DR
+
+    EX -- 全部失败 --> F1[失败提示 · 不计费]
+    F1 --> F2{用户选择}
+    F2 -- 重新生成 --> N
+    F2 -- 关闭 --> F3([结束])
+
+    EX -- 服务不可用 --> U1[服务不可用]
+    U1 --> U2{用户选择}
+    U2 -- 稍后重试 --> N
+    U2 -- 关闭 --> U3([结束])
+
+    DR([草稿中心])
+
+    style N fill:#4647d3,color:#f4f1ff,stroke:none
+    style DR fill:#4647d3,color:#f4f1ff,stroke:none
+    style D3 fill:#e9e5ff,color:#2b2959,stroke:#aba7e0
+    style T3 fill:#e9e5ff,color:#2b2959,stroke:#aba7e0
+    style F3 fill:#595689,color:#f4f1ff,stroke:none
+    style U3 fill:#595689,color:#f4f1ff,stroke:none
+  </div>
+</div>
+
+<!-- ③ 草稿中心 -->
+<div class="chart-wrap">
+  <h2>③ 草稿中心</h2>
+  <div class="mermaid">
+flowchart LR
+    EN1[解析中横幅链接] --> DR
+    EN2[网络断开 · 前往个人中心] --> DR
+    EN3[超时 · 前往个人中心] --> DR
+    EN4[路由 /drafts] --> DR
+
+    DR[草稿中心页面] --> ST{草稿状态}
+
+    ST -- 解析中 --> RO[只读\n进度条 + 预计剩余时间]
+    ST -- 已完成 --> ED[可编辑 / 可删除]
+    ED -- 点击编辑 --> DONE([进入讲稿编辑])
+
+    style DR fill:#4647d3,color:#f4f1ff,stroke:none
+    style DONE fill:#006947,color:#c8ffe0,stroke:none
+    style RO fill:#e9e5ff,color:#2b2959,stroke:#aba7e0
+  </div>
+</div>
+
+<!-- 图例 -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#4647d3"></div>起点 / 关键页面</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#006947"></div>成功终态</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#b41340"></div>错误 / 警告</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#595689"></div>中性退出</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e9e5ff;border:1px solid #aba7e0"></div>中间状态</div>
+  <div class="legend-item"><div class="legend-dot" style="background:none;border:1px solid #aba7e0;border-radius:50%"></div>菱形 = 判断分支</div>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#e9e5ff',
+      primaryTextColor: '#2b2959',
+      primaryBorderColor: '#aba7e0',
+      lineColor: '#7471a6',
+      secondaryColor: '#f3eeff',
+      tertiaryColor: '#ffffff',
+      edgeLabelBackground: '#f9f5ff',
+      fontFamily: 'PingFang SC, Hiragino Sans GB, system-ui, sans-serif',
+      fontSize: '13px',
+    },
+    flowchart: {
+      curve: 'basis',
+      padding: 16,
+      nodeSpacing: 40,
+      rankSpacing: 60,
+    },
+  });
+</script>
+</body>
+</html>

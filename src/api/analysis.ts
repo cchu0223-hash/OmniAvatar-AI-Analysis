@@ -1,0 +1,53 @@
+/**
+ * 解析任务 API — Mock（前端联调用，无需后端）
+ */
+
+import type {
+  CreateAnalysisTaskRequest,
+  CreateAnalysisTaskResponse,
+  TaskStatusResponse,
+  SubmitFeedbackRequest,
+  ConfirmScriptsRequest,
+} from './types';
+
+/** 每个 taskId 的轮询计数，用于模拟进度推进 */
+const pollCount: Record<string, number> = {};
+
+/** 创建解析任务 — 立即返回 mock taskId */
+export const createAnalysisTask = (
+  _data: CreateAnalysisTaskRequest
+): Promise<CreateAnalysisTaskResponse> => {
+  return Promise.resolve({ taskId: `mock-task-${Date.now()}` });
+};
+
+/** 查询任务状态 — 每次轮询推进 2 页，共 12 页，约 12s 后 done */
+export const getTaskStatus = (taskId: string): Promise<TaskStatusResponse> => {
+  pollCount[taskId] = (pollCount[taskId] ?? 0) + 1;
+  const currentPage = Math.min(pollCount[taskId] * 2, 12);
+  const isDone = currentPage >= 12;
+
+  return Promise.resolve({
+    taskId,
+    status: isDone ? 'done' : 'processing',
+    progress: Math.round((currentPage / 12) * 100),
+    currentPage,
+    totalPages: 12,
+    results: isDone
+      ? Array.from({ length: 12 }, (_, i) => ({
+          pageNumber: i + 1,
+          script: `第 ${i + 1} 页 Mock 讲稿内容，仅供前端流程验证使用。`,
+          status: 'success' as const,
+        }))
+      : undefined,
+  });
+};
+
+/** 提交评分和反馈 — 静默成功 */
+export const submitFeedback = (_data: SubmitFeedbackRequest): Promise<void> => {
+  return Promise.resolve();
+};
+
+/** 确认讲稿 — 静默成功 */
+export const confirmScripts = (_data: ConfirmScriptsRequest): Promise<void> => {
+  return Promise.resolve();
+};

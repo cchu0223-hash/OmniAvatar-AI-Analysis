@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>解析进度弹窗</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f5f5; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; }
+    .modal { width: 700px; height: 500px; background: white; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
+
+    /* 进度信息区 */
+    .progress-section { padding: 24px; border-bottom: 1px solid #f0f0f0; }
+    .progress-title { font-size: 18px; font-weight: 600; color: #262626; margin-bottom: 16px; }
+    .progress-bar-wrapper { background: #f0f0f0; height: 8px; border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
+    .progress-bar {
+      height: 100%; background: linear-gradient(90deg, #1890ff, #40a9ff);
+      border-radius: 4px; transition: width 0.3s ease;
+      animation: progress-pulse 2s ease-in-out infinite;
+    }
+    @keyframes progress-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.8; } }
+    .progress-details { display: flex; gap: 24px; font-size: 14px; color: #666; }
+    .progress-details span { display: flex; align-items: center; gap: 4px; }
+    .progress-details .divider { color: #d9d9d9; }
+
+    /* 讲稿展示区 */
+    .script-section { flex: 1; overflow-y: auto; padding: 16px 24px; }
+    .script-area {
+      background: #fafafa; border: 1px solid #e8e8e8; border-radius: 8px;
+      padding: 16px; min-height: 100%; font-size: 14px; line-height: 1.8;
+    }
+    .page-header { font-weight: 600; color: #262626; font-size: 15px; margin-top: 16px; margin-bottom: 8px; }
+    .page-header:first-child { margin-top: 0; }
+    .page-content { color: #595959; margin-bottom: 8px; }
+    .page-active { background: #e6f7ff; padding: 12px; border-radius: 6px; margin: 8px -12px; }
+    .highlight-tag {
+      display: inline-block; background: #fffbe6; border: 1px solid #ffe58f;
+      padding: 2px 8px; border-radius: 4px; font-size: 12px; color: #d48806;
+      margin: 2px 4px 2px 0;
+    }
+    .page-failed {
+      background: #fff7e6; padding: 12px; border-radius: 6px; margin: 8px -12px;
+      color: #d46b08;
+    }
+    .cursor { display: inline-block; width: 2px; height: 16px; background: #1890ff; animation: blink 0.8s infinite; vertical-align: text-bottom; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <div class="modal">
+      <!-- 进度信息区 -->
+      <div class="progress-section">
+        <div class="progress-title">正在生成讲稿...</div>
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar" style="width: 46.7%;"></div>
+        </div>
+        <div class="progress-details">
+          <span>第 7/15 页</span>
+          <span class="divider">|</span>
+          <span>预计剩余：约 3 分钟</span>
+          <span class="divider">|</span>
+          <span>已消耗算力：70 / 150</span>
+        </div>
+      </div>
+
+      <!-- 讲稿实时展示区 -->
+      <div class="script-section">
+        <div class="script-area">
+          <!-- 已完成的页 -->
+          <div class="page-header">【第 1 页】</div>
+          <div class="page-content">
+            大家好，今天我们来学习牛顿第一定律。这个定律是经典力学的基础，它告诉我们：一个物体如果不受外力作用，将保持静止状态或匀速直线运动状态。这就是我们常说的惯性定律。
+          </div>
+          <div>
+            <span class="highlight-tag">重点：牛顿第一定律</span>
+            <span class="highlight-tag">重点：惯性</span>
+          </div>
+
+          <div class="page-header">【第 2 页】</div>
+          <div class="page-content">
+            让我们通过一个经典实验来理解惯性。想象一下，你在公交车上站着，当公交车突然刹车时，你的身体会向前倾。这就是因为你的身体具有惯性，倾向于保持原来的运动状态。
+          </div>
+          <div>
+            <span class="highlight-tag">重点：惯性实验</span>
+          </div>
+
+          <div class="page-header">【第 3 页】</div>
+          <div class="page-content">
+            接下来我们学习牛顿第二定律。这个定律描述了力、质量和加速度之间的关系。用公式表示就是 F = ma，其中 F 是合力，m 是质量，a 是加速度。
+          </div>
+          <div>
+            <span class="highlight-tag">重点：F = ma</span>
+            <span class="highlight-tag">重点：牛顿第二定律</span>
+          </div>
+
+          <!-- 失败页示例 -->
+          <div class="page-header">【第 4 页】</div>
+          <div class="page-failed">⚠️ 解析超时，已跳过</div>
+
+          <div class="page-header">【第 5 页】</div>
+          <div class="page-content">
+            牛顿第三定律告诉我们，力的作用是相互的。当你推墙壁时，墙壁也在以相同大小的力推你。这就是作用力与反作用力的关系。
+          </div>
+          <div>
+            <span class="highlight-tag">重点：作用力与反作用力</span>
+          </div>
+
+          <div class="page-header">【第 6 页】</div>
+          <div class="page-content">
+            现在让我们来看一些实际应用。在日常生活中，牛顿三大定律无处不在。比如火箭发射就是利用了牛顿第三定律——
+          </div>
+          <div>
+            <span class="highlight-tag">重点：火箭发射原理</span>
+          </div>
+
+          <!-- 当前正在生成的页 -->
+          <div class="page-active">
+            <div class="page-header">【第 7 页】</div>
+            <div class="page-content">
+              接下来我们讨论摩擦力。摩擦力是阻碍物体相对运动的力，它与接触面的粗糙程度和正压力有关<span class="cursor"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

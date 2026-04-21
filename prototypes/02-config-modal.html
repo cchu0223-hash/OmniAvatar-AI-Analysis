@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>界面1：场景配置弹窗（默认状态）</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-tertiary-fixed": "#00452d",
+          "inverse-surface": "#0a0538",
+          "secondary-fixed": "#cbceff",
+          "on-tertiary": "#c8ffe0",
+          "inverse-on-surface": "#9a97cf",
+          "surface-container": "#e9e5ff",
+          "error": "#b41340",
+          "surface-dim": "#d3d0ff",
+          "error-container": "#f74b6d",
+          "secondary-container": "#cbceff",
+          "inverse-primary": "#8083ff",
+          "on-tertiary-container": "#005a3c",
+          "tertiary": "#006947",
+          "primary-dim": "#3939c7",
+          "surface-bright": "#f9f5ff",
+          "outline": "#7471a6",
+          "primary": "#4647d3",
+          "on-background": "#2b2959",
+          "on-secondary-fixed-variant": "#3a45ad",
+          "tertiary-container": "#69f6b8",
+          "outline-variant": "#aba7e0",
+          "tertiary-fixed": "#69f6b8",
+          "secondary-fixed-dim": "#babfff",
+          "surface-variant": "#ddd9ff",
+          "on-primary": "#f4f1ff",
+          "on-surface-variant": "#595689",
+          "surface-container-highest": "#ddd9ff",
+          "background": "#f9f5ff",
+          "tertiary-dim": "#005c3d",
+          "surface-container-low": "#f3eeff",
+          "on-secondary-fixed": "#192490",
+          "on-surface": "#2b2959",
+          "on-primary-fixed-variant": "#0e009d",
+          "on-secondary": "#f3f1ff",
+          "tertiary-fixed-dim": "#58e7ab",
+          "primary-container": "#9396ff",
+          "primary-fixed": "#9396ff",
+          "on-error-container": "#510017",
+          "surface": "#f9f5ff",
+          "error-dim": "#a70138",
+          "surface-tint": "#4647d3",
+          "primary-fixed-dim": "#8387ff",
+          "secondary-dim": "#3943ac",
+          "on-secondary-container": "#303aa3",
+          "surface-container-high": "#e3dfff",
+          "on-error": "#ffefef",
+          "surface-container-lowest": "#ffffff",
+          "on-primary-container": "#0a0081",
+          "on-primary-fixed": "#000000",
+          "on-tertiary-fixed-variant": "#006544",
+          "secondary": "#4650b9"
+        },
+        fontFamily: {
+          "headline": ["Plus Jakarta Sans"],
+          "body": ["Plus Jakarta Sans"],
+          "label": ["Plus Jakarta Sans"]
+        },
+        borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+      },
+    },
+  }
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #f9f5ff;
+  }
+  .modal-backdrop {
+    background-color: rgba(10, 5, 56, 0.45);
+    backdrop-filter: blur(4px);
+  }
+  /* 自定义场景展开动画 */
+  #custom-scene-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms ease-out;
+  }
+  #custom-scene-wrap.open {
+    grid-template-rows: 1fr;
+  }
+  #custom-scene-wrap > div {
+    overflow: hidden;
+  }
+  /* 字数变化 */
+  [data-counter] { transition: color 150ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  }
+</style>
+</head>
+<body class="bg-surface min-h-screen flex items-center justify-center p-4">
+
+<!-- 背景装饰（模拟页面内容深度） -->
+<div class="fixed inset-0 z-0 overflow-hidden opacity-15 pointer-events-none">
+  <div class="grid grid-cols-4 gap-6 p-12">
+    <div class="h-64 bg-surface-container rounded-xl"></div>
+    <div class="h-64 bg-surface-container rounded-xl"></div>
+    <div class="h-64 bg-surface-container rounded-xl"></div>
+    <div class="h-64 bg-surface-container rounded-xl"></div>
+    <div class="h-64 bg-surface-container rounded-xl"></div>
+    <div class="h-64 bg-surface-container rounded-xl"></div>
+  </div>
+</div>
+
+<!-- 遮罩层 -->
+<div class="fixed inset-0 modal-backdrop z-40" aria-hidden="true"></div>
+
+<!-- 弹窗主体 -->
+<div
+  class="relative z-50 w-full max-w-[600px] bg-surface-container-lowest rounded-xl shadow-[0_8px_32px_rgba(43,41,89,0.08)] overflow-hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-title"
+>
+
+  <!-- 标题栏 -->
+  <div class="px-6 py-4 flex items-center justify-between bg-surface-container-lowest border-b border-outline-variant/20">
+    <div class="flex items-center gap-3">
+      <span class="material-symbols-outlined text-primary" aria-hidden="true">auto_awesome</span>
+      <h2 id="modal-title" class="text-[18px] font-semibold text-on-surface tracking-tight">AI解析讲稿</h2>
+    </div>
+    <button
+      class="text-on-surface-variant hover:bg-surface-container-low p-1.5 rounded-lg transition-colors cursor-pointer"
+      aria-label="关闭弹窗"
+    >
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <!-- 表单区域 -->
+  <div class="p-6 space-y-5">
+
+    <!-- 文件信息卡片 -->
+    <div class="bg-surface-container-low p-4 rounded-lg flex items-center gap-4">
+      <div class="w-12 h-12 bg-surface-container-lowest rounded-lg flex items-center justify-center text-primary flex-shrink-0 shadow-[0_2px_8px_rgba(43,41,89,0.06)]">
+        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">description</span>
+      </div>
+      <div class="flex-1 grid grid-cols-3 gap-3 min-w-0">
+        <div class="space-y-0.5 min-w-0">
+          <p class="text-[11px] font-medium text-on-surface-variant/60 uppercase tracking-wider">文件名</p>
+          <p class="text-sm font-semibold text-on-surface truncate">课程讲义.pptx</p>
+        </div>
+        <div class="space-y-0.5">
+          <p class="text-[11px] font-medium text-on-surface-variant/60 uppercase tracking-wider">文件大小</p>
+          <p class="text-sm font-semibold text-on-surface">2.3 MB</p>
+        </div>
+        <div class="space-y-0.5">
+          <p class="text-[11px] font-medium text-on-surface-variant/60 uppercase tracking-wider">页数</p>
+          <p class="text-sm font-semibold text-on-surface">15 页</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 使用场景 -->
+    <div class="space-y-2">
+      <label for="scene-select" class="block text-sm font-semibold text-on-surface">
+        使用场景 <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <div class="relative">
+        <select
+          id="scene-select"
+          class="w-full h-11 bg-surface-container-lowest border-none ring-1 ring-outline-variant/30 rounded-lg px-4 pr-10 text-sm text-on-surface-variant appearance-none focus:ring-2 focus:ring-primary focus:outline-none transition-all cursor-pointer"
+          aria-required="true"
+          onchange="handleSceneChange(this)"
+        >
+          <option disabled selected value="">请选择使用场景</option>
+          <option value="education">课堂教学</option>
+          <option value="business">商务演示</option>
+          <option value="training">员工培训</option>
+          <option value="speech">演讲报告</option>
+          <option value="custom">自定义</option>
+        </select>
+        <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+        </div>
+      </div>
+
+      <!-- 自定义场景输入（展开） -->
+      <div id="custom-scene-wrap" aria-hidden="true">
+        <div>
+          <div class="pt-3 space-y-2">
+            <div class="flex justify-between items-center">
+              <label for="custom-scene-input" class="block text-sm font-semibold text-on-surface">
+                自定义场景描述 <span class="text-error" aria-hidden="true">*</span>
+              </label>
+              <span id="custom-counter" class="text-[11px] font-medium text-on-surface-variant/50" data-counter aria-live="polite">0/100</span>
+            </div>
+            <input
+              id="custom-scene-input"
+              type="text"
+              maxlength="100"
+              placeholder="请描述使用场景，如：面向高中生的物理课程"
+              class="w-full h-11 bg-surface-container-lowest border-none ring-1 ring-outline-variant/30 rounded-lg px-4 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary focus:outline-none transition-all"
+              oninput="updateCounter('custom-scene-input', 'custom-counter', 100)"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 面向人群 -->
+    <div class="space-y-2">
+      <div class="flex justify-between items-center">
+        <label for="audience-input" class="block text-sm font-semibold text-on-surface">
+          面向人群 <span class="text-error" aria-hidden="true">*</span>
+        </label>
+        <span id="audience-counter" class="text-[11px] font-medium text-on-surface-variant/50" data-counter aria-live="polite">0/50</span>
+      </div>
+      <input
+        id="audience-input"
+        type="text"
+        maxlength="50"
+        placeholder="如：高中生、企业管理层、技术开发者"
+        class="w-full h-11 bg-surface-container-lowest border-none ring-1 ring-outline-variant/30 rounded-lg px-4 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary focus:outline-none transition-all"
+        aria-required="true"
+        oninput="updateCounter('audience-input', 'audience-counter', 50)"
+      />
+    </div>
+
+    <!-- 输出语言 -->
+    <div class="space-y-3">
+      <fieldset>
+        <legend class="block text-sm font-semibold text-on-surface mb-3">
+          输出语言 <span class="text-error" aria-hidden="true">*</span>
+        </legend>
+        <div class="flex gap-4">
+          <!-- 中文 -->
+          <label class="flex-1 relative cursor-pointer group">
+            <input checked class="peer sr-only" name="language" type="radio" value="zh"/>
+            <div class="flex items-center justify-between px-4 py-3 bg-surface-container-lowest ring-1 ring-outline-variant/30 rounded-lg peer-checked:ring-2 peer-checked:ring-primary peer-checked:bg-primary/5 group-hover:bg-surface-container-low transition-all">
+              <span class="text-sm font-medium text-on-surface">中文</span>
+              <div class="w-4 h-4 rounded-full border border-outline-variant peer-checked:border-primary flex items-center justify-center">
+                <div class="w-2 h-2 rounded-full bg-primary scale-0 peer-checked:scale-100 transition-transform"></div>
+              </div>
+            </div>
+          </label>
+          <!-- 英文 -->
+          <label class="flex-1 relative cursor-pointer group">
+            <input class="peer sr-only" name="language" type="radio" value="en"/>
+            <div class="flex items-center justify-between px-4 py-3 bg-surface-container-lowest ring-1 ring-outline-variant/30 rounded-lg peer-checked:ring-2 peer-checked:ring-primary peer-checked:bg-primary/5 group-hover:bg-surface-container-low transition-all">
+              <span class="text-sm font-medium text-on-surface">英文</span>
+              <div class="w-4 h-4 rounded-full border border-outline-variant peer-checked:border-primary flex items-center justify-center">
+                <div class="w-2 h-2 rounded-full bg-primary scale-0 peer-checked:scale-100 transition-transform"></div>
+              </div>
+            </div>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+
+  </div>
+
+  <!-- 底部操作栏 -->
+  <div class="px-6 py-5 bg-surface-container-low flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">bolt</span>
+      <span class="text-sm font-medium text-on-surface-variant">预计消耗：<span class="text-on-surface font-bold">150</span> 算力</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button
+        class="px-6 py-2.5 text-sm font-semibold text-on-surface-variant bg-surface-container-lowest ring-1 ring-outline-variant/20 rounded-lg hover:bg-white active:scale-95 transition-all cursor-pointer"
+      >
+        取消
+      </button>
+      <button
+        class="px-8 py-2.5 text-sm font-bold text-on-tertiary bg-tertiary rounded-lg hover:bg-tertiary-dim shadow-[0_4px_12px_rgba(0,105,71,0.2)] active:scale-95 transition-all cursor-pointer"
+      >
+        开始生成
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 背景辉光装饰 -->
+<div class="fixed bottom-0 right-0 w-96 h-96 opacity-10 blur-3xl pointer-events-none -z-10" style="background: radial-gradient(circle, #4647d3 0%, transparent 70%);" aria-hidden="true"></div>
+
+<script>
+  function updateCounter(inputId, counterId, max) {
+    const input = document.getElementById(inputId);
+    const counter = document.getElementById(counterId);
+    const len = input.value.length;
+    counter.textContent = `${len}/${max}`;
+    counter.style.color = len >= max * 0.9 ? '#b41340' : '';
+  }
+
+  function handleSceneChange(select) {
+    const wrap = document.getElementById('custom-scene-wrap');
+    const isCustom = select.value === 'custom';
+    wrap.classList.toggle('open', isCustom);
+    wrap.setAttribute('aria-hidden', String(!isCustom));
+    if (isCustom) {
+      setTimeout(() => document.getElementById('custom-scene-input').focus(), 310);
+    }
+  }
+</script>
+</body>
+</html>
