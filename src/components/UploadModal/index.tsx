@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { uploadFile } from '@/api/files';
-import { createAnalysisTask } from '@/api/analysis';
+import { createAnalysisTask, getHistoryTasks } from '@/api/analysis';
 import { useAnalysisStore } from '@/stores/analysisStore';
+import type { HistoryTask } from '@/api/types';
 
 /* ── Icons ──────────────────────────────────────────────────── */
 
@@ -126,6 +127,10 @@ interface UploadModalProps {
   onClose: () => void;
   onSuccess: (result: UploadResult) => void;
   onRecharge?: () => void;
+  /** 点击历史条目「选用」 */
+  onSelectHistory?: (task: HistoryTask) => void;
+  /** 点击「查看全部历史」 */
+  onViewAllHistory?: () => void;
 }
 
 /* ── 常量 ───────────────────────────────────────────────────── */
@@ -170,6 +175,8 @@ export default function UploadModal({
   onClose,
   onSuccess,
   onRecharge,
+  onSelectHistory,
+  onViewAllHistory,
 }: UploadModalProps) {
   // 优先使用 store 中上传后得到的真实页数，fallback 到 prop
   const storePageCount = useAnalysisStore((s) => s.pageCount);
@@ -188,7 +195,14 @@ export default function UploadModal({
   const [error, setError]       = useState<string | null>(null);
   const [action, setAction]     = useState<UploadAction>(initAction);
   const [config, setConfig]     = useState<ScriptConfig>(DEFAULT_CONFIG);
+  const [historyTasks, setHistoryTasks] = useState<HistoryTask[]>([]);
   const inputRef                = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      getHistoryTasks().then(setHistoryTasks).catch(() => {});
+    }
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -328,14 +342,24 @@ export default function UploadModal({
         {/* 内容区（可滚动） */}
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {step === 'select' && (
-            <SelectArea
-              dragOver={dragOver}
-              error={error}
-              onDragOver={onDragOver}
-              onDragLeave={onDragLeave}
-              onDrop={onDrop}
-              onClick={() => inputRef.current?.click()}
-            />
+            <>
+              <SelectArea
+                dragOver={dragOver}
+                error={error}
+                onDragOver={onDragOver}
+                onDragLeave={onDragLeave}
+                onDrop={onDrop}
+                onClick={() => inputRef.current?.click()}
+              />
+              {historyTasks.length > 0 && (
+                <RecentHistory
+                  tasks={historyTasks.slice(0, 3)}
+                  hasMore={historyTasks.length > 3}
+                  onSelect={onSelectHistory}
+                  onViewAll={onViewAllHistory}
+                />
+              )}
+            </>
           )}
           {step === 'uploading' && file && (
             <UploadingArea file={file} progress={progress} />
@@ -1072,6 +1096,146 @@ function ActionCard({ selected, disabled, onClick, icon, iconBg, iconColor, titl
       </div>
       <div>{badge}</div>
     </button>
+  );
+}
+
+/* ── 最近解析区块 ────────────────────────────────────────────── */
+
+function relativeTime(isoDate: string): string {
+  const diff = Date.now() - new Date(isoDate).getTime();
+  const days = Math.floor(diff / 86400000);
+  if (days === 0) return '今天';
+  if (days === 1) return '昨天';
+  return `${days}天前`;
+}
+
+interface RecentHistoryProps {
+  tasks: HistoryTask[];
+  hasMore: boolean;
+  onSelect?: (task: HistoryTask) => void;
+  onViewAll?: () => void;
+}
+
+function RecentHistory({ tasks, hasMore, onSelect, onViewAll }: RecentHistoryProps) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  return (
+    <div className="mt-4 flex flex-col gap-2">
+      <p className="text-xs font-semibold" style={{ color: 'var(--color-on-surface-variant)', opacity: 0.55 }}>
+        最近解析
+      </p>
+      <div
+        className="overflow-hidden rounded-xl"
+        style={{ border: '1px solid var(--color-outline-variant)' }}
+      >
+        {tasks.map((task, idx) => {
+          const isProcessing = task.status === 'processing';
+          const isHovered = hoveredId === task.taskId && !isProcessing;
+          return (
+            <div
+              key={task.taskId}
+              onMouseEnter={() => !isProcessing && setHoveredId(task.taskId)}
+              onMouseLeave={() => setHoveredId(null)}
+              className="flex items-center gap-3 px-4 py-3 transition-colors"
+              style={{
+                borderTop: idx > 0 ? '1px solid var(--color-outline-variant)' : undefined,
+                backgroundColor: isHovered ? 'var(--color-surface-container-low)' : 'var(--color-surface-container-lowest)',
+                cursor: isProcessing ? 'default' : 'pointer',
+              }}
+            >
+              {/* 左侧状态标识 */}
+              <div
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                style={{
+                  backgroundColor: isProcessing
+                    ? 'var(--color-surface-container)'
+                    : task.action === 'analyze'
+                    ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)'
+                    : 'var(--color-surface-container)',
+                  color: isProcessing
+                    ? 'var(--color-on-surface-variant)'
+                    : task.action === 'analyze'
+                    ? 'var(--color-primary)'
+                    : 'var(--color-on-surface-variant)',
+                }}
+              >
+                {isProcessing ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+                    style={{ animation: 'spin 1.2s linear infinite' }}>
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" strokeDasharray="28 56" strokeLinecap="round" />
+                  </svg>
+                ) : task.action === 'analyze' ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2l1.8 5.4L19.2 9l-5.4 1.8L12 16.2l-1.8-5.4L4.8 9l5.4-1.8L12 2z" fill="currentColor" />
+                  </svg>
+                ) : (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    <path d="M14 2v6h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                )}
+              </div>
+
+              {/* 文件名 */}
+              <div className="min-w-0 flex-1">
+                <p
+                  className="truncate text-sm font-medium"
+                  style={{ color: 'var(--color-on-surface)' }}
+                >
+                  {task.fileName}
+                </p>
+                <p className="text-xs" style={{ color: 'var(--color-on-surface-variant)', opacity: 0.6 }}>
+                  {task.action === 'analyze' ? 'AI 智能解析' : '直接导入'}
+                </p>
+              </div>
+
+              {/* 右侧：进行中显示状态文字，已完成 hover 时显示「选用」按钮 */}
+              <div className="shrink-0">
+                {isProcessing ? (
+                  <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--color-on-surface-variant)', opacity: 0.6 }}>
+                    <span
+                      className="inline-block h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: 'var(--color-primary)', animation: 'pulse 1.2s ease-in-out infinite' }}
+                    />
+                    解析中…
+                  </span>
+                ) : isHovered ? (
+                  <button
+                    onClick={() => onSelect?.(task)}
+                    className="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all hover:opacity-90 active:scale-95"
+                    style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-on-primary)' }}
+                  >
+                    选用
+                  </button>
+                ) : (
+                  <span className="text-xs" style={{ color: 'var(--color-on-surface-variant)', opacity: 0.5 }}>
+                    {relativeTime(task.createdAt)}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* 查看全部 */}
+      {(hasMore || tasks.length > 0) && onViewAll && (
+        <div className="flex justify-end">
+          <button
+            onClick={onViewAll}
+            className="cursor-pointer text-xs transition-all hover:opacity-70"
+            style={{ color: 'var(--color-primary)' }}
+          >
+            查看全部历史 →
+          </button>
+        </div>
+      )}
+
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+      `}</style>
+    </div>
   );
 }
 

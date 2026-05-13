@@ -67,6 +67,19 @@ export interface ConfirmScriptsRequest {
   scripts: PageScript[];
 }
 
+// ============ 历史任务 ============
+
+export type HistoryTaskStatus = 'processing' | 'done' | 'failed';
+
+export interface HistoryTask {
+  taskId: string;
+  fileName: string;
+  action: AnalysisAction;
+  status: HistoryTaskStatus;
+  createdAt: string; // ISO date string
+  progress?: number; // 0-100，仅 processing 时有效
+}
+
 // ============ 通用响应 ============
 
 export interface ApiResponse<T = any> {

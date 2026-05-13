@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import UploadModal, { type UploadResult } from '@/components/UploadModal';
 import ProgressModal, { DEMO_SCRIPTS, type ProgressStatus, type SlideScript } from '@/components/ProgressModal';
+import HistoryModal from '@/components/HistoryModal';
+import type { HistoryTask } from '@/api/types';
 import { getTaskStatus } from '@/api/analysis';
 import { submitFeedback, confirmScripts } from '@/api/analysis';
 import { useAnalysisStore } from '@/stores/analysisStore';
@@ -66,6 +68,9 @@ export default function Home() {
 
   /* ── 弹窗开关 ── */
   const [modalOpen, setModalOpen] = useState(true);
+
+  /* ── 历史弹窗 ── */
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   /* ── 当前展示哪个弹窗 ── */
   const [activeModal, setActiveModal] = useState<'upload' | 'progress'>('upload');
@@ -248,6 +253,13 @@ export default function Home() {
     closeModal('讲稿已确认，开始写入各页片段…');
   };
 
+  /* ── 历史任务「选用」── */
+  const handleSelectHistory = (_task: HistoryTask) => {
+    setHistoryOpen(false);
+    closeModal('已选用历史解析结果，正在跳转…');
+    // 实际联调时：navigate(`/drafts/${_task.taskId}`)
+  };
+
   /* ── 评分反馈提交 ── */
   const handleFeedback = async (rating: number, feedback?: string) => {
     const taskId = useAnalysisStore.getState().taskId;
@@ -392,8 +404,17 @@ export default function Home() {
           onClose={() => closeModal()}
           onSuccess={handleUploadSuccess}
           onRecharge={() => alert('跳转充值页')}
+          onSelectHistory={handleSelectHistory}
+          onViewAllHistory={() => setHistoryOpen(true)}
         />
       )}
+
+      {/* ══ 历史弹窗 ══ */}
+      <HistoryModal
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        onSelect={handleSelectHistory}
+      />
 
       {/* ══ 进度弹窗 ══ */}
       {activeModal === 'progress' && (

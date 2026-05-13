@@ -8,6 +8,7 @@ import type {
   TaskStatusResponse,
   SubmitFeedbackRequest,
   ConfirmScriptsRequest,
+  HistoryTask,
 } from './types';
 
 /** 每个 taskId 的轮询计数，用于模拟进度推进 */
@@ -50,4 +51,46 @@ export const submitFeedback = (_data: SubmitFeedbackRequest): Promise<void> => {
 /** 确认讲稿 — 静默成功 */
 export const confirmScripts = (_data: ConfirmScriptsRequest): Promise<void> => {
   return Promise.resolve();
+};
+
+/** 获取历史任务列表 — Mock */
+export const getHistoryTasks = (): Promise<HistoryTask[]> => {
+  return Promise.resolve([
+    {
+      taskId: 'hist-1',
+      fileName: '讯飞智作-产品介绍2024.pptx',
+      action: 'analyze',
+      status: 'processing',
+      createdAt: new Date().toISOString(),
+      progress: 60,
+    },
+    {
+      taskId: 'hist-2',
+      fileName: '季度业务复盘报告.pptx',
+      action: 'analyze',
+      status: 'done',
+      createdAt: new Date(Date.now() - 86400000).toISOString(),
+    },
+    {
+      taskId: 'hist-3',
+      fileName: '新员工入职培训材料.pptx',
+      action: 'analyze',
+      status: 'done',
+      createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+    },
+    {
+      taskId: 'hist-4',
+      fileName: '2024年终总结.pdf',
+      action: 'import',
+      status: 'done',
+      createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+    },
+    {
+      taskId: 'hist-5',
+      fileName: '产品路线图规划.pptx',
+      action: 'analyze',
+      status: 'done',
+      createdAt: new Date(Date.now() - 8 * 86400000).toISOString(),
+    },
+  ]);
 };
