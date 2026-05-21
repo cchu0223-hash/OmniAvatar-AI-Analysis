@@ -14,11 +14,16 @@ import type {
 /** 每个 taskId 的轮询计数，用于模拟进度推进 */
 const pollCount: Record<string, number> = {};
 
+/** 每个 taskId 对应的创建参数，用于 mock 时读取语言配置 */
+const taskConfig: Record<string, CreateAnalysisTaskRequest> = {};
+
 /** 创建解析任务 — 立即返回 mock taskId */
 export const createAnalysisTask = (
-  _data: CreateAnalysisTaskRequest
+  data: CreateAnalysisTaskRequest
 ): Promise<CreateAnalysisTaskResponse> => {
-  return Promise.resolve({ taskId: `mock-task-${Date.now()}` });
+  const taskId = `mock-task-${Date.now()}`;
+  taskConfig[taskId] = data;
+  return Promise.resolve({ taskId });
 };
 
 /** 查询任务状态 — 每次轮询推进 2 页，共 12 页，约 12s 后 done */
@@ -26,6 +31,13 @@ export const getTaskStatus = (taskId: string): Promise<TaskStatusResponse> => {
   pollCount[taskId] = (pollCount[taskId] ?? 0) + 1;
   const currentPage = Math.min(pollCount[taskId] * 2, 12);
   const isDone = currentPage >= 12;
+
+  const language = taskConfig[taskId]?.config?.language ?? '中文';
+  const mockScript = (i: number) => {
+    if (language === '英文') return `Page ${i + 1} mock script content for frontend verification.`;
+    if (language === '中英混合') return `第 ${i + 1} 页 / Page ${i + 1}: Mock script content，仅供前端流程验证使用。`;
+    return `第 ${i + 1} 页 Mock 讲稿内容，仅供前端流程验证使用。`;
+  };
 
   return Promise.resolve({
     taskId,
@@ -36,7 +48,7 @@ export const getTaskStatus = (taskId: string): Promise<TaskStatusResponse> => {
     results: isDone
       ? Array.from({ length: 12 }, (_, i) => ({
           pageNumber: i + 1,
-          script: `第 ${i + 1} 页 Mock 讲稿内容，仅供前端流程验证使用。`,
+          script: mockScript(i),
           status: 'success' as const,
         }))
       : undefined,
