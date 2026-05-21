@@ -15,6 +15,7 @@ BASE_PROMPT = """请担任PPT演讲撰稿专家，将单页PPT转化为适合口
 3. 备注整合：若提供【页面备注】，提取其中最有价值的1-2个补充信息融入讲稿，不照抄备注
 4. 页面适配：目录页/过渡页直接点明主题即可，无需展开；所有页面均不需要问候语，直接进入内容
 5. 衔接：最后一句必须自然引出下一页内容
+6. 开头禁止：严禁用"今天我们来讲""接下来我们看""本页介绍""下面来看""这一页讲的是"等元描述句开头；第一句必须直接陈述核心观点或关键数据
 
 【场景与风格】
 {scene_instruction}
@@ -46,6 +47,7 @@ BASE_PROMPT_EN = """You are a professional PPT speech script writer. Convert thi
 3. Notes integration: If [SLIDE NOTES] are provided, extract 1-2 most valuable insights to weave in naturally
 4. Slide type: For agenda/transition slides, simply state the topic — no elaboration needed; no greetings on any slide
 5. Transition: The last sentence must naturally lead into the next slide
+6. Opening ban: Never start with meta-phrases like "In this slide we'll cover...", "Today we're going to look at...", "This page introduces..."; the first sentence must directly state a key point or data
 
 [SCENE & STYLE]
 {scene_instruction}
