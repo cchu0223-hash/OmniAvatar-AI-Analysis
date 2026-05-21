@@ -16,9 +16,13 @@ export interface UploadFileResponse {
 export type AnalysisAction = 'import' | 'analyze';
 
 export interface ScriptConfig {
-  tone: string;
-  length: string;
-  style: string;
+  scene: string;        // 讲稿场景
+  audience: string;     // 面向人群
+  style: string;        // 讲稿风格
+  language: string;     // 讲稿语言（中文 / 英文 / 中英混合）
+  duration: string;     // 总演示时长（分钟，可选）
+  interactivity: string;// 互动性
+  notes: string;        // 补充说明（可选）
 }
 
 export interface CreateAnalysisTaskRequest {
