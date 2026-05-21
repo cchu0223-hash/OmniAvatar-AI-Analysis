@@ -218,8 +218,9 @@ def build_prompt(config: dict, notes_text: str = None, word_limit: int = None) -
             notes_instruction=notes_instruction,
         )
 
-    # 若有 PPT 备注，追加到 prompt 末尾
+    # 若有 PPT 备注，追加到 prompt 末尾（英文模板用英文标签）
     if notes_text and notes_text.strip():
-        prompt += f"\n\n【页面备注】\n{notes_text.strip()}"
+        label = "[SLIDE NOTES]" if is_english else "【页面备注】"
+        prompt += f"\n\n{label}\n{notes_text.strip()}"
 
     return prompt
